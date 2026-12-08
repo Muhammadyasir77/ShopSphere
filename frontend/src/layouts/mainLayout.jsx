@@ -1,10 +1,16 @@
 import { useState } from "react";
-import { Outlet, Link, Navigate } from "react-router-dom";
+import { Outlet, Link, NavLink, Navigate, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "sonner";
-import { useNavigate } from "react-router-dom";
-import { Menu, X, LogOut } from "lucide-react";
+import {
+  Menu,
+  X,
+  LogOut,
+  ShoppingBag,
+  ShoppingCart,
+  UserRound,
+} from "lucide-react";
 
 function MainLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -34,161 +40,254 @@ function MainLayout() {
   return (
     <div className="flex min-h-screen flex-col">
 
-      <header className="bg-gray-900 text-white">
+
+      <header className="sticky top-0 z-50 border-b border-gray-800 bg-gray-950 text-white shadow-md">
+
         <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
 
-          <Link to="/" className="text-xl font-bold">
-            ShopSphere
+          {/* Brand */}
+          <Link
+            to="/"
+            className="flex items-center gap-2.5 text-2xl font-bold tracking-tight"
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600">
+              <ShoppingBag size={21} />
+            </div>
+
+            <span>
+              Shop<span className="text-blue-400">Sphere</span>
+            </span>
           </Link>
 
-          {/* Desktop navigation */}
-          <div className="hidden items-center md:gap-4 lg:gap-6 md:flex">
+          {/* Desktop Navigation */}
+          <div className="hidden items-center gap-7 md:flex">
 
-            <Link to="/products" className="hover:text-gray-300">
-              Products
-            </Link>
-            <Link to="/about" className="hover:text-gray-300">
-              About
-            </Link>
+            {[
+              { to: "/products", label: "Products" },
+              { to: "/about", label: "About" },
+              { to: "/contact", label: "Contact" },
+            ].map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `text-sm font-medium transition-colors ${isActive
+                    ? "text-blue-400"
+                    : "text-gray-300 hover:text-white"
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
 
-            <Link to="/contact" className="hover:text-gray-300">
-              Contact
-            </Link>
-            <Link to="/cart" className="flex items-center gap-1 hover:text-gray-300">
-              Cart
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-700 px-1 text-xs font-bold">
-                {totalItems}
-              </span>
-            </Link>
-            {isAuthenticated && user?.role === "customer" && (
-              <Link to="/my-orders" className="hover:text-gray-300">
-                My Orders
-              </Link>
-            )}
-            {!loading && (
-              isAuthenticated ? (
-                <>
-                  <span className="font-medium">
-                    Hi, {user?.name}
-                  </span>
-
-                  <button
-                    onClick={handleLogout}
-                    className="flex gap-2 items-center rounded-lg bg-red-600 px-3 py-1 hover:bg-red-700"
-                  >
-                    <LogOut size={20} />
-                    Logout
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/login" className="hover:text-gray-300">
-                    Login
-                  </Link>
-
-                  <Link
-                    to="/register"
-                    className="rounded-lg bg-blue-600 px-4 py-2 hover:bg-blue-700"
-                  >
-                    Register
-                  </Link>
-                </>
-              )
-            )}
-          </div>
-
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="rounded-lg p-2 hover:bg-gray-700 md:hidden"
-            aria-label="Toggle navigation menu"
-          >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-
-        </nav>
-
-        {/* Mobile navigation */}
-        {menuOpen && (
-          <div className="space-y-4 border-t border-gray-700 px-4 py-5 md:hidden">
-
-            <Link
-              to="/products"
-              onClick={() => setMenuOpen(false)}
-              className="block hover:text-gray-300"
-            >
-              Products
-            </Link>
-            <Link
-              to="/about"
-              onClick={() => setMenuOpen(false)}
-              className="block hover:text-gray-300"
-            >
-              About Us
-            </Link>
-
-            <Link
-              to="/contact"
-              onClick={() => setMenuOpen(false)}
-              className="block hover:text-gray-300"
-            >
-              Contact Us
-            </Link>
-            <Link
+            {/* Cart */}
+            <NavLink
               to="/cart"
-              onClick={() => setMenuOpen(false)}
-              className="block hover:text-gray-300"
+              className={({ isActive }) =>
+                `relative flex items-center gap-2 text-sm font-medium transition-colors ${isActive
+                  ? "text-blue-400"
+                  : "text-gray-300 hover:text-white"
+                }`
+              }
             >
-              Cart ({totalItems})
-            </Link>
+              <ShoppingCart size={19} />
+              Cart
+
+              {totalItems > 0 && (
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1 text-xs font-bold text-white">
+                  {totalItems}
+                </span>
+              )}
+            </NavLink>
+
+            {/* My Orders */}
             {isAuthenticated && user?.role === "customer" && (
-              <Link
+              <NavLink
                 to="/my-orders"
-                onClick={() => setMenuOpen(false)}
-                className="block hover:text-gray-300"
+                className={({ isActive }) =>
+                  `text-sm font-medium transition-colors ${isActive
+                    ? "text-blue-400"
+                    : "text-gray-300 hover:text-white"
+                  }`
+                }
               >
                 My Orders
-              </Link>
+              </NavLink>
             )}
+
+            {/* Authentication */}
             {!loading && (
               isAuthenticated ? (
-                <>
-                  <p className="font-medium">
-                    Hi, {user?.name}
-                  </p>
+                <div className="flex items-center gap-4 border-l border-gray-700 pl-6">
+
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-800 text-blue-400">
+                      <UserRound size={17} />
+                    </div>
+
+                    <span className="max-w-32 truncate text-sm font-medium text-gray-200">
+                      {user?.name}
+                    </span>
+                  </div>
 
                   <button
                     onClick={handleLogout}
-                    className="flex gap-2 items-center rounded-lg bg-red-600 px-4 py-[8px] text-left hover:bg-red-700"
+                    className="flex items-center gap-2 rounded-lg border border-red-500/30 px-3 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500 hover:text-white"
                   >
-                    <LogOut size={20} />
+                    <LogOut size={16} />
                     Logout
                   </button>
-                </>
+
+                </div>
               ) : (
-                <div className="flex gap-4">
-                  <Link
+                <div className="flex items-center gap-5 border-l border-gray-700 pl-6">
+
+                  <NavLink
                     to="/login"
-                    onClick={() => setMenuOpen(false)}
-                    className="hover:text-gray-300"
+                    className={({ isActive }) =>
+                      `text-sm font-medium transition-colors ${isActive
+                        ? "text-blue-400"
+                        : "text-gray-300 hover:text-white"
+                      }`
+                    }
                   >
                     Login
-                  </Link>
+                  </NavLink>
 
                   <Link
                     to="/register"
-                    onClick={() => setMenuOpen(false)}
-                    className="hover:text-gray-300"
+                    className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
                   >
                     Register
                   </Link>
+
                 </div>
               )
             )}
 
           </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="rounded-lg border border-gray-700 p-2 text-gray-200 transition hover:bg-gray-800 md:hidden"
+            aria-label="Toggle navigation menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+          >
+            {menuOpen ? <X size={23} /> : <Menu size={23} />}
+          </button>
+
+        </nav>
+
+        {/* Mobile Navigation */}
+        {menuOpen && (
+          <div
+            id="mobile-navigation"
+            className="border-t border-gray-800 bg-gray-950 px-5 py-5 md:hidden"
+          >
+
+            <div className="flex flex-col gap-1">
+
+              {[
+                { to: "/products", label: "Products" },
+                { to: "/about", label: "About Us" },
+                { to: "/contact", label: "Contact Us" },
+                { to: "/cart", label: `Shopping Cart (${totalItems})` },
+              ].map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `rounded-lg px-4 py-3 text-sm font-medium transition ${isActive
+                      ? "bg-blue-600/10 text-blue-400"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+
+              {isAuthenticated && user?.role === "customer" && (
+                <NavLink
+                  to="/my-orders"
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `rounded-lg px-4 py-3 text-sm font-medium transition ${isActive
+                      ? "bg-blue-600/10 text-blue-400"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                    }`
+                  }
+                >
+                  My Orders
+                </NavLink>
+              )}
+
+            </div>
+
+            {!loading && (
+              <div className="mt-5 border-t border-gray-800 pt-5">
+
+                {isAuthenticated ? (
+                  <div className="space-y-4">
+
+                    <div className="flex items-center gap-3 px-3">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-800 text-blue-400">
+                        <UserRound size={18} />
+                      </div>
+
+                      <div>
+                        <p className="text-sm font-semibold text-white">
+                          {user?.name}
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          Welcome back
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={handleLogout}
+                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
+                    >
+                      <LogOut size={17} />
+                      Logout
+                    </button>
+
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-3">
+
+                    <Link
+                      to="/login"
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-lg border border-gray-700 px-4 py-3 text-center text-sm font-medium text-white transition hover:bg-gray-800"
+                    >
+                      Login
+                    </Link>
+
+                    <Link
+                      to="/register"
+                      onClick={() => setMenuOpen(false)}
+                      className="rounded-lg bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-blue-700"
+                    >
+                      Create Account
+                    </Link>
+
+                  </div>
+                )}
+
+              </div>
+            )}
+
+          </div>
         )}
+
       </header>
+
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6">
         <Outlet />
