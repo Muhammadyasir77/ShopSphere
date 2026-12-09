@@ -4,144 +4,110 @@ import {
     Eye,
     ShieldCheck,
     HeartHandshake,
-    Sparkles,
     ArrowRight,
     CheckCircle2,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+const features = [
+    {
+        icon: ShoppingBag,
+        title: "Simple Shopping",
+        description:
+            "Explore products, discover what you need, and place orders through a smooth and easy shopping experience.",
+    },
+    {
+        icon: ShieldCheck,
+        title: "Reliable Experience",
+        description:
+            "Enjoy a straightforward shopping journey with clear product information and convenient order management.",
+    },
+    {
+        icon: HeartHandshake,
+        title: "Customer Focused",
+        description:
+            "We believe shopping should be simple, accessible, and designed around the needs of our customers.",
+    },
+];
+
+const highlights = [
+    "Easy product discovery",
+    "Convenient ordering process",
+    "Order management",
+];
+
 function About() {
-    const features = [
-        {
-            icon: ShoppingBag,
-            title: "Simple Shopping",
-            description:
-                "Explore products, discover what you need, and place orders through a smooth and easy shopping experience.",
-        },
-        {
-            icon: ShieldCheck,
-            title: "Reliable Experience",
-            description:
-                "Enjoy a straightforward shopping journey with clear product information and convenient order management.",
-        },
-        {
-            icon: HeartHandshake,
-            title: "Customer Focused",
-            description:
-                "We believe shopping should be simple, accessible, and designed around the needs of our customers.",
-        },
-    ];
-
     return (
-        <div className="overflow-hidden pb-16">
+        <div className="space-y-16 pb-8 sm:space-y-20">
+            {/* Hero */}
+            <section className="overflow-hidden rounded-3xl bg-slate-100">
+                <div className="grid grid-cols-1 items-center gap-10 px-4 py-10 sm:gap-12 sm:px-8 sm:py-14 lg:grid-cols-2 lg:gap-16 lg:px-16 lg:py-20">
+                    <div className="min-w-0">
+                        <h1 className="max-w-xl break-words text-3xl font-extrabold leading-[1.15] tracking-tight text-slate-950 sm:text-5xl sm:leading-[1.1] lg:text-6xl">
+                            Shopping made simple and enjoyable.
+                        </h1>
 
-            {/* Hero Section */}
-            <section className="relative isolate overflow-hidden rounded-3xl bg-gray-950 px-4 py-10 text-center text-white sm:px-12 sm:py-28">
-
-                <div className="absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-blue-600/30 blur-3xl" />
-                <div className="absolute -bottom-32 -left-20 -z-10 h-72 w-72 rounded-full bg-indigo-600/20 blur-3xl" />
-
-                <div className="mx-auto max-w-3xl">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/10 px-4 py-2 text-sm font-medium text-blue-300">
-                        <Sparkles size={16} />
-                        Get to know us
-                    </span>
-
-                    <h1 className="mt-7 text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight">
-                        Shopping made
-                        <span className="block text-blue-400">
-                            simple and enjoyable.
-                        </span>
-                    </h1>
-
-                    <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-gray-300 text-md sm:text-lg">
-                        Welcome to ShopSphere — a modern online shopping
-                        destination designed to make discovering and ordering
-                        products easier, more convenient, and more enjoyable.
-                    </p>
-
-                    <Link
-                        to="/products"
-                        className="mt-9 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-1 hover:bg-blue-500"
-                    >
-                        Explore Products
-                        <ArrowRight size={18} />
-                    </Link>
-                </div>
-            </section>
-
-            {/* Introduction */}
-            <section className="mx-auto mt-20 grid max-w-6xl items-center gap-12 px-2 md:grid-cols-2">
-
-                <div>
-                    <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
-                        Who We Are
-                    </span>
-
-                    <h2 className="mt-3 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-                        A better way to shop online.
-                    </h2>
-
-                    <p className="mt-6 leading-8 text-gray-600">
-                        ShopSphere is an online shopping platform built to
-                        bring products and customers together in one convenient
-                        place. We focus on creating a clean, accessible, and
-                        user-friendly shopping experience.
-                    </p>
-
-                    <p className="mt-4 leading-8 text-gray-600">
-                        From browsing product categories to placing orders
-                        and managing purchases, our goal is to make every
-                        step straightforward.
-                    </p>
-                </div>
-
-                <div className="relative">
-                    <div className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-blue-100 to-indigo-100 blur-xl" />
-
-                    <div className="relative rounded-3xl border border-gray-100 bg-white p-8 shadow-xl sm:p-10">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-                            <ShoppingBag size={32} />
-                        </div>
-
-                        <h3 className="mt-7 text-2xl font-bold text-gray-900">
-                            Everything in one place.
-                        </h3>
-
-                        <p className="mt-3 leading-7 text-gray-600">
-                            Discover products, explore categories, manage your
-                            cart, and keep track of your orders through one
-                            convenient platform.
+                        <p className="mt-4 max-w-lg text-base leading-7 text-slate-600 sm:mt-6 sm:text-lg sm:leading-8">
+                            Welcome to ShopSphere — a modern online shopping destination
+                            designed to make discovering and ordering products easier, more
+                            convenient, and more enjoyable.
                         </p>
 
-                        <div className="mt-7 space-y-4">
-                            {[
-                                "Easy product discovery",
-                                "Convenient ordering process",
-                                "Order management",
-                            ].map((item) => (
-                                <div key={item} className="flex items-center gap-3">
-                                    <CheckCircle2 className="shrink-0 text-blue-600" size={20} />
-                                    <span className="text-sm font-medium text-gray-700">
-                                        {item}
-                                    </span>
-                                </div>
-                            ))}
+                        <Link
+                            to="/products"
+                            className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 sm:mt-9 sm:w-auto sm:px-7 sm:py-4"
+                        >
+                            Explore products
+                            <ArrowRight size={18} />
+                        </Link>
+                    </div>
+
+                    {/* Highlight card */}
+                    <div className="relative mx-auto w-full min-w-0 max-w-sm sm:max-w-md">
+                        <div
+                            aria-hidden="true"
+                            className="absolute inset-0 rotate-2 rounded-3xl bg-blue-600 sm:rotate-3"
+                        />
+
+                        <div className="relative rounded-3xl bg-white p-6 shadow-xl sm:p-8">
+                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                                <ShoppingBag size={28} />
+                            </div>
+
+                            <h2 className="mt-6 text-xl font-bold text-slate-950 sm:text-2xl">
+                                Everything in one place.
+                            </h2>
+
+                            <p className="mt-3 leading-7 text-slate-600">
+                                Discover products, explore categories, manage your cart, and
+                                keep track of your orders through one convenient platform.
+                            </p>
+
+                            <ul className="mt-6 space-y-3">
+                                {highlights.map((item) => (
+                                    <li key={item} className="flex items-center gap-3">
+                                        <CheckCircle2
+                                            size={20}
+                                            className="shrink-0 text-blue-600"
+                                        />
+                                        <span className="text-sm font-medium text-slate-700">
+                                            {item}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
                     </div>
                 </div>
-
             </section>
+
+
 
             {/* Mission and Vision */}
             <section className="mt-24 bg-gray-50 px-4 py-16 sm:px-8">
                 <div className="mx-auto max-w-6xl">
 
                     <div className="mx-auto max-w-2xl text-center">
-                        <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
-                            What drives us
-                        </span>
-
                         <h2 className="mt-3 text-3xl font-bold text-gray-900 sm:text-4xl">
                             Our Mission & Vision
                         </h2>
@@ -194,9 +160,6 @@ function About() {
             <section className="mx-auto mt-24 max-w-6xl px-2">
 
                 <div className="mx-auto max-w-2xl text-center">
-                    <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
-                        The ShopSphere difference
-                    </span>
 
                     <h2 className="mt-3 text-3xl font-bold text-gray-900 sm:text-4xl">
                         Why shop with us?
@@ -232,26 +195,30 @@ function About() {
                 </div>
             </section>
 
-            {/* Bottom CTA */}
-            <section className="mx-2 mt-24 rounded-3xl bg-gradient-to-r from-blue-700 to-indigo-700 px-6 py-14 text-center text-white sm:px-12">
-                <h2 className="text-3xl font-bold sm:text-4xl">
-                    Ready to explore ShopSphere?
-                </h2>
 
-                <p className="mx-auto mt-4 max-w-xl leading-7 text-blue-100">
-                    Discover our products and enjoy a convenient online
-                    shopping experience.
-                </p>
+            {/* Closing call to action */}
+            <section className="overflow-hidden rounded-3xl bg-slate-950">
+                <div className="flex flex-col gap-8 px-6 py-12 sm:px-12 md:flex-row md:items-center md:justify-between lg:px-16 lg:py-16">
+                    <div>
+                        <h2 className="max-w-md text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
+                            Ready to explore ShopSphere?
+                        </h2>
 
-                <Link
-                    to="/products"
-                    className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3.5 font-semibold text-blue-700 transition hover:-translate-y-1 hover:bg-gray-100"
-                >
-                    Start Shopping
-                    <ArrowRight size={18} />
-                </Link>
+                        <p className="mt-4 max-w-md leading-7 text-slate-400">
+                            Discover our products and enjoy a convenient online shopping
+                            experience.
+                        </p>
+                    </div>
+
+                    <Link
+                        to="/products"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-4 font-semibold text-white transition hover:bg-blue-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 md:w-auto md:shrink-0"
+                    >
+                        Start Shopping
+                        <ArrowRight size={18} />
+                    </Link>
+                </div>
             </section>
-
         </div>
     );
 }
