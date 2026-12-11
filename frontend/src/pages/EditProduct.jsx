@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import {
   useQuery,
@@ -9,8 +8,31 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import api from "../services/api";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { UploadCloud, X } from "lucide-react";
+
+// 16px text on inputs also stops iPhones from zooming in when a field is focused
+const inputClass =
+  "w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400";
+
+const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
+
+const cardClass =
+  "rounded-2xl border border-slate-200 bg-white p-5 sm:p-6";
+
+function BackButton({ onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+    >
+      <ArrowLeft size={18} />
+      Back to Products
+    </button>
+  );
+}
+
 function EditProduct() {
   const { productId } = useParams();
   const [images, setImages] = useState([]);
@@ -20,16 +42,11 @@ function EditProduct() {
     description: "",
     stock: "",
     category: "",
-  })
+  });
 
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const {
-    data,
-    isLoading,
-    isError,
-    error,
-  } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["product", productId],
     queryFn: async () => {
       const response = await api.get(`/products/${productId}`);
@@ -50,8 +67,6 @@ function EditProduct() {
       return response.data;
     },
   });
-
-
 
   const updateMutation = useMutation({
     mutationFn: async (updatedData) => {
@@ -104,11 +119,7 @@ function EditProduct() {
 
     const newFiles = selectedFiles.slice(0, remainingSlots);
 
-    const validTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-    ];
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
 
     const validFiles = newFiles.filter((file) => {
       if (!validTypes.includes(file.type)) {
@@ -130,9 +141,7 @@ function EditProduct() {
   };
 
   const removeImage = (index) => {
-    setImages((prev) =>
-      prev.filter((_, i) => i !== index)
-    );
+    setImages((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = (e) => {
@@ -186,7 +195,6 @@ function EditProduct() {
     updateMutation.mutate(data);
   };
 
-
   const categories = categoriesData?.data || [];
   const product = data?.data;
 
@@ -211,185 +219,306 @@ function EditProduct() {
     }));
   };
 
-  if (isLoading) return <p>Loading product details...</p>;
+  const goBack = () => navigate("/admin/products");
 
-  if (isError) {
+  if (isLoading) {
     return (
-      <p className="text-red-600">
-        {error.response?.data?.message || "Failed to load product"}
-      </p>
+      <div className="space-y-6 pb-8">
+        <BackButton onClick={goBack} />
+
+        <div className="h-9 w-56 animate-pulse rounded-lg bg-slate-100" />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="h-96 animate-pulse rounded-2xl bg-slate-100 lg:col-span-2" />
+          <div className="h-72 animate-pulse rounded-2xl bg-slate-100" />
+        </div>
+      </div>
     );
   }
 
-  if (!product) return <p>Product not found.</p>;
+  if (isError) {
+    return (
+      <div className="space-y-6">
+        <BackButton onClick={goBack} />
 
+        <div className="rounded-2xl border border-red-100 bg-red-50 px-6 py-12 text-center">
+          <p className="font-medium text-red-700">
+            {error.response?.data?.message || "Failed to load product"}
+          </p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-5 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="space-y-6">
+        <BackButton onClick={goBack} />
+
+        <div className="rounded-2xl bg-slate-50 px-6 py-16 text-center">
+          <p className="text-lg font-semibold text-slate-800">
+            Product not found.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const imagesFull = images.length >= 2;
 
   return (
-    <div>
-      <button onClick={() => navigate("/admin/products")}
-        className="mb-6 flex items-center bg-gray-200 rounded-lg px-3 gap-1 py-2 hover:bg-gray-300"
-      >
-        <ArrowLeft size={18} />
-        Back to Products
-      </button>
-      <h1 className="mb-6 text-3xl font-bold text-gray-800">
-        Edit Product
-      </h1>
+    <div className="space-y-6 pb-8">
+      <BackButton onClick={goBack} />
 
-      <form onSubmit={handleSubmit} className="space-y-5  rounded-xl bg-white p-6 shadow">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
+          Edit Product
+        </h1>
+        <p className="mt-1.5 break-words text-sm text-slate-500 sm:text-base">
+          Update the details for {product.name}.
+        </p>
+      </div>
 
-        <div>
-          <label className="mb-2 block font-medium">Product Name</label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            className="w-full rounded-lg border p-3"
-          />
-        </div>
+      <form onSubmit={handleSubmit}>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
+          {/* Details */}
+          <div className="min-w-0 space-y-6 lg:col-span-2">
+            <section className={cardClass}>
+              <h2 className="text-lg font-bold tracking-tight text-slate-950">
+                Basic information
+              </h2>
 
-        <div>
-          <label className="mb-2 block font-medium">Price</label>
-          <input
-            type="number"
-            name="price"
-            value={formData.price}
-            onChange={handleChange}
-            className="w-full rounded-lg border p-3"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block font-medium">Description</label>
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            rows="4"
-            className="w-full rounded-lg border p-3"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block font-medium">Stock</label>
-          <input
-            type="number"
-            name="stock"
-            value={formData.stock}
-            onChange={handleChange}
-            className="w-full rounded-lg border p-3"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block font-medium">
-            Category
-          </label>
-
-          <select
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
-            disabled={categoriesLoading || categoriesError}
-            className="w-full rounded-lg border p-3"
-          >
-
-            {categories.map((category) => (
-              <option key={category._id} value={category._id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-
-          {categoriesError && (
-            <p className="mt-2 text-sm text-red-600">
-              Failed to load categories.
-            </p>
-          )}
-        </div>
-        {/* Product Images */}
-        <div>
-          <label className="mb-2 block font-medium text-gray-700">
-            Product Images
-          </label>
-
-          <label
-            className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition
-      ${images.length >= 2
-                ? "cursor-not-allowed border-gray-200 bg-gray-50"
-                : "border-blue-300 bg-blue-50/40 hover:border-blue-500 hover:bg-blue-50"
-              }`}
-          >
-            <div className="mb-3 rounded-full bg-blue-100 p-4">
-              <UploadCloud className="h-8 w-8 text-blue-600" />
-            </div>
-
-            <p className="font-semibold text-gray-800">
-              {images.length >= 2
-                ? "Maximum images selected"
-                : "Click to upload images"}
-            </p>
-
-            <p className="mt-1 text-sm text-gray-500">
-              JPEG, PNG or WebP · Maximum 5MB each
-            </p>
-
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              onChange={handleImageChange}
-              disabled={images.length >= 2}
-              className="hidden"
-            />
-          </label>
-
-          {/* Image Previews */}
-          {images.length > 0 && (
-            <div className="mt-5 grid grid-cols-2 gap-4">
-
-              {images.map((image, index) => (
-                <div
-                  key={`${image.name}-${index}`}
-                  className="group relative overflow-hidden rounded-xl border"
-                >
-                  <img
-                    src={URL.createObjectURL(image)}
-                    alt={`Product ${index + 1}`}
-                    className="h-44 w-full object-cover"
+              <div className="mt-5 space-y-5">
+                <div>
+                  <label htmlFor="product-name" className={labelClass}>
+                    Product Name
+                  </label>
+                  <input
+                    id="product-name"
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    className={`${inputClass} h-12`}
                   />
+                </div>
 
-                  <button
-                    type="button"
-                    onClick={() => removeImage(index)}
-                    className="absolute right-2 top-2 rounded-full bg-red-600 p-2 text-white opacity-100 transition hover:bg-red-700 sm:opacity-0 sm:group-hover:opacity-100"
-                  >
-                    <X size={16} />
-                  </button>
+                <div>
+                  <label htmlFor="product-description" className={labelClass}>
+                    Description
+                  </label>
+                  <textarea
+                    id="product-description"
+                    name="description"
+                    value={formData.description}
+                    onChange={handleChange}
+                    rows="5"
+                    className={`${inputClass} resize-y py-3`}
+                  />
+                </div>
+              </div>
+            </section>
 
-                  <div className="bg-white px-3 py-2">
-                    <p className="truncate text-sm font-medium text-gray-700">
-                      {image.name}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {(image.size / (1024 * 1024)).toFixed(2)} MB
-                    </p>
+            <section className={cardClass}>
+              <h2 className="text-lg font-bold tracking-tight text-slate-950">
+                Pricing & inventory
+              </h2>
+
+              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="product-price" className={labelClass}>
+                    Price
+                  </label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-500">
+                      Rs.
+                    </span>
+                    <input
+                      id="product-price"
+                      type="number"
+                      name="price"
+                      value={formData.price}
+                      onChange={handleChange}
+                      className={`${inputClass} h-12 pl-12`}
+                    />
                   </div>
                 </div>
-              ))}
 
-            </div>
-          )}
+                <div>
+                  <label htmlFor="product-stock" className={labelClass}>
+                    Stock
+                  </label>
+                  <input
+                    id="product-stock"
+                    type="number"
+                    name="stock"
+                    value={formData.stock}
+                    onChange={handleChange}
+                    className={`${inputClass} h-12`}
+                  />
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label htmlFor="product-category" className={labelClass}>
+                    Category
+                  </label>
+
+                  <select
+                    id="product-category"
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    disabled={categoriesLoading || categoriesError}
+                    className={`${inputClass} h-12`}
+                  >
+                    <option value="">
+                      {categoriesLoading
+                        ? "Loading categories..."
+                        : "Select a category"}
+                    </option>
+
+                    {categories.map((category) => (
+                      <option key={category._id} value={category._id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  {categoriesError && (
+                    <p className="mt-2 text-sm text-red-600">
+                      Failed to load categories.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* Images */}
+          <section className={`${cardClass} min-w-0`}>
+            <h2 className="text-lg font-bold tracking-tight text-slate-950">
+              Product Images
+            </h2>
+
+            {product.images?.length > 0 && (
+              <div className="mt-5">
+                <p className="text-sm font-medium text-slate-700">
+                  Current images
+                </p>
+
+                <div className="mt-2 flex flex-wrap gap-3">
+                  {product.images.map((image, index) => (
+                    <div
+                      key={image.publicId || index}
+                      className="h-16 w-16 overflow-hidden rounded-xl bg-gray-50 p-1 ring-1 ring-slate-200"
+                    >
+                      <img
+                        src={image.url}
+                        alt={`${product.name} ${index + 1}`}
+                        className="h-full w-full object-contain mix-blend-multiply"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <label
+              className={`mt-5 flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition focus-within:ring-2 focus-within:ring-blue-600 focus-within:ring-offset-2 ${imagesFull
+                  ? "cursor-not-allowed border-slate-200 bg-slate-50"
+                  : "cursor-pointer border-blue-300 bg-blue-50/40 hover:border-blue-500 hover:bg-blue-50"
+                }`}
+            >
+              <div className="mb-3 rounded-full bg-blue-100 p-3">
+                <UploadCloud className="h-7 w-7 text-blue-600" />
+              </div>
+
+              <p className="font-semibold text-slate-800">
+                {imagesFull
+                  ? "Maximum images selected"
+                  : "Click to upload images"}
+              </p>
+
+              <p className="mt-1 text-sm text-slate-500">
+                JPEG, PNG or WebP · Maximum 5MB each
+              </p>
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={handleImageChange}
+                disabled={imagesFull}
+                className="sr-only"
+              />
+            </label>
+
+            {/* Image previews */}
+            {images.length > 0 && (
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                {images.map((image, index) => (
+                  <div
+                    key={`${image.name}-${index}`}
+                    className="group relative overflow-hidden rounded-xl border border-slate-200"
+                  >
+                    <img
+                      src={URL.createObjectURL(image)}
+                      alt={`Product ${index + 1}`}
+                      className="h-32 w-full bg-gray-50 object-cover"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => removeImage(index)}
+                      aria-label={`Remove ${image.name}`}
+                      className="absolute right-2 top-2 rounded-full bg-red-600 p-1.5 text-white opacity-100 transition hover:bg-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                    >
+                      <X size={16} />
+                    </button>
+
+                    <div className="bg-white px-3 py-2">
+                      <p className="truncate text-sm font-medium text-slate-700">
+                        {image.name}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {(image.size / (1024 * 1024)).toFixed(2)} MB
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
         </div>
-        <button
-          type="submit"
-          disabled={updateMutation.isPending}
-          className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {updateMutation.isPending ? "Updating..." : "Update Product"}
-        </button>
 
+        {/* Actions */}
+        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={goBack}
+            className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            disabled={updateMutation.isPending}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {updateMutation.isPending && (
+              <Loader2 size={18} className="animate-spin" />
+            )}
+            {updateMutation.isPending ? "Updating..." : "Update Product"}
+          </button>
+        </div>
       </form>
     </div>
   );

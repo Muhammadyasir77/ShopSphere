@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import { Tags, Plus, X, Pencil, Trash2, Loader2 } from "lucide-react";
 import api from "../services/api";
 
-// 16px text on inputs also stops iPhones from zooming in when a field is focused
 const inputClass =
   "w-full rounded-xl border border-slate-300 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20";
 
