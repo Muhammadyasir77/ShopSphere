@@ -118,12 +118,17 @@ function ListSkeleton({ rows = 3 }) {
 
 function AdminDashboard() {
   const { data: productsData, isLoading: productsLoading } = useQuery({
-    queryKey: ["admin-products"],
-    queryFn: async () => {
-      const response = await api.get("/products");
-      return response.data;
-    },
-  });
+  queryKey: ["admin-products"],
+  queryFn: async () => {
+    const response = await api.get("/products", {
+      params: {
+        page: 1,
+        limit: 100,
+      },
+    });
+    return response.data;
+  },
+});
 
   const { data: categoriesData, isLoading: categoriesLoading } = useQuery({
     queryKey: ["admin-categories"],
@@ -171,6 +176,7 @@ function AdminDashboard() {
 
   const analytics = analyticsData?.data;
   const products = productsData?.data?.products || [];
+  const totalProducts = productsData?.data?.pagination?.totalProducts ?? products.length;
   const categories = categoriesData?.data || [];
   const totalOrders = ordersData?.data?.pagination?.totalOrders ?? 0;
   const totalUsers = usersData?.data?.totalUsers ?? 0;
@@ -245,7 +251,7 @@ function AdminDashboard() {
           tone="bg-blue-50 text-blue-600"
           loading={productsLoading}
           error={false}
-          value={products.length}
+          value={totalProducts}
         />
 
         <StatCard

@@ -49,6 +49,7 @@ function ProductsSkeleton() {
 function Products() {
   const [searchParams] = useSearchParams();
   const categoryFromUrl = searchParams.get("category");
+
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(
     categoryFromUrl || ""
@@ -56,15 +57,53 @@ function Products() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sort, setSort] = useState("newest");
-  const [showFilters, setShowFilters] = useState(false); // mobile only
+  const [showFilters, setShowFilters] = useState(false);
+  const [page, setPage] = useState(1);
 
+  // Update category when it changes in the URL.
   useEffect(() => {
     setSelectedCategory(categoryFromUrl || "");
+    setPage(1);
   }, [categoryFromUrl]);
 
-  const { data, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ["products"],
-    queryFn: () => getProducts(),
+  // Convert frontend sort values into backend sort values.
+  const sortValue = {
+    newest: "newest",
+    "price-low": "price_asc",
+    "price-high": "price_desc",
+    "name-asc": "name_asc",
+    "name-desc": "name_desc",
+  }[sort];
+
+  // Fetch products using server-side pagination and filters.
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useQuery({
+    queryKey: [
+      "products",
+      page,
+      search.trim(),
+      selectedCategory,
+      minPrice,
+      maxPrice,
+      sort,
+    ],
+    queryFn: () =>
+      getProducts({
+        page,
+        limit: 20,
+        search: search.trim() || undefined,
+        category: selectedCategory || undefined,
+        minPrice: minPrice !== "" ? minPrice : undefined,
+        maxPrice: maxPrice !== "" ? maxPrice : undefined,
+        sort: sortValue,
+      }),
+    placeholderData: (previousData) => previousData,
   });
 
   const { data: categoriesData, isLoading: categoriesLoading } = useQuery({
@@ -92,7 +131,11 @@ function Products() {
           <p className="font-medium text-red-700">
             We couldn't load the products.
           </p>
-          <p className="mt-1 text-sm text-red-600">Error: {error.message}</p>
+
+          <p className="mt-1 text-sm text-red-600">
+            Error: {error.message}
+          </p>
+
           <button
             type="button"
             onClick={() => refetch()}
@@ -106,48 +149,11 @@ function Products() {
   }
 
   const products = data?.data?.products || [];
+  const pagination = data?.data?.pagination;
 
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch = product.name
-      .toLowerCase()
-      .includes(search.toLowerCase());
-
-    const matchesCategory =
-      !selectedCategory || product.category?._id === selectedCategory;
-
-    const matchesMinPrice =
-      minPrice === "" || product.price >= Number(minPrice);
-
-    const matchesMaxPrice =
-      maxPrice === "" || product.price <= Number(maxPrice);
-
-    return (
-      matchesSearch &&
-      matchesCategory &&
-      matchesMinPrice &&
-      matchesMaxPrice
-    );
-  });
-
-  const sortedProducts = [...filteredProducts].sort((a, b) => {
-    switch (sort) {
-      case "price-low":
-        return a.price - b.price;
-
-      case "price-high":
-        return b.price - a.price;
-
-      case "name-asc":
-        return a.name.localeCompare(b.name);
-
-      case "name-desc":
-        return b.name.localeCompare(a.name);
-
-      case "newest":
-      default:
-        return new Date(b.createdAt) - new Date(a.createdAt);
-    }
-  });
+  const totalProducts = pagination?.totalProducts ?? 0;
+  const currentPage = pagination?.currentPage ?? page;
+  const totalPages = pagination?.totalPages ?? 1;
 
   const handleClearFilters = () => {
     setSearch("");
@@ -155,9 +161,10 @@ function Products() {
     setMinPrice("");
     setMaxPrice("");
     setSort("newest");
+    setPage(1);
   };
 
-  // Number shown on the mobile "Filters" button (search is always visible)
+  // Number shown on the mobile Filters button.
   const activeFilterCount = [
     selectedCategory !== "",
     minPrice !== "",
@@ -178,10 +185,14 @@ function Products() {
               size={18}
               className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
             />
+
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search products..."
               aria-label="Search products"
               className={`${inputClass} pl-10`}
@@ -196,7 +207,9 @@ function Products() {
             className="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 lg:hidden"
           >
             <SlidersHorizontal size={17} />
+
             <span className="hidden sm:inline">Filters</span>
+
             {activeFilterCount > 0 && (
               <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-xs font-semibold text-white">
                 {activeFilterCount}
@@ -205,22 +218,25 @@ function Products() {
           </button>
         </div>
 
-        {/* Filters: collapsible on mobile/tablet, always visible on desktop */}
+        {/* Filters */}
         <div
           id="product-filters"
-          className={`${
-            showFilters ? "grid" : "hidden lg:grid"
-          } mt-4 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12`}
+          className={`${showFilters ? "grid" : "hidden lg:grid"
+            } mt-4 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12`}
         >
           {/* Category */}
           <div className="lg:col-span-3">
             <label htmlFor="filter-category" className={labelClass}>
               Category
             </label>
+
             <select
               id="filter-category"
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
+              onChange={(e) => {
+                setSelectedCategory(e.target.value);
+                setPage(1);
+              }}
               className={inputClass}
             >
               <option value="">
@@ -240,10 +256,14 @@ function Products() {
             <label htmlFor="filter-sort" className={labelClass}>
               Sort by
             </label>
+
             <select
               id="filter-sort"
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
+              onChange={(e) => {
+                setSort(e.target.value);
+                setPage(1);
+              }}
               className={inputClass}
             >
               <option value="newest">Newest First</option>
@@ -257,13 +277,17 @@ function Products() {
           {/* Price range */}
           <div className="sm:col-span-2 lg:col-span-4">
             <span className={labelClass}>Price range (Rs.)</span>
+
             <div className="grid grid-cols-2 gap-3">
               <input
                 type="number"
                 min="0"
                 inputMode="numeric"
                 value={minPrice}
-                onChange={(e) => setMinPrice(e.target.value)}
+                onChange={(e) => {
+                  setMinPrice(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Min price"
                 aria-label="Minimum price"
                 className={inputClass}
@@ -274,7 +298,10 @@ function Products() {
                 min="0"
                 inputMode="numeric"
                 value={maxPrice}
-                onChange={(e) => setMaxPrice(e.target.value)}
+                onChange={(e) => {
+                  setMaxPrice(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Max price"
                 aria-label="Maximum price"
                 className={inputClass}
@@ -299,24 +326,32 @@ function Products() {
       <p className="mb-5 text-sm text-slate-600">
         Showing{" "}
         <span className="font-semibold text-slate-900">
-          {sortedProducts.length}
+          {products.length}
         </span>{" "}
-        {sortedProducts.length === 1 ? "product" : "products"}
+        of{" "}
+        <span className="font-semibold text-slate-900">
+          {totalProducts}
+        </span>{" "}
+        {totalProducts === 1 ? "product" : "products"}
       </p>
 
-      {sortedProducts.length === 0 ? (
+      {/* Products */}
+      {products.length === 0 ? (
         <div className="rounded-2xl bg-slate-50 px-6 py-16 text-center">
           <SearchX
             size={44}
             strokeWidth={1.25}
             className="mx-auto text-slate-300"
           />
+
           <p className="mt-4 text-lg font-semibold text-slate-800">
             No products found
           </p>
+
           <p className="mt-1 text-sm text-slate-500">
             Try a different search, or clear the filters to see everything.
           </p>
+
           <button
             type="button"
             onClick={handleClearFilters}
@@ -326,11 +361,40 @@ function Products() {
           </button>
         </div>
       ) : (
-        <div className={gridClass}>
-          {sortedProducts.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
-        </div>
+        <>
+          <div className={gridClass}>
+            {products.map((product) => (
+              <ProductCard key={product._id} product={product} />
+            ))}
+          </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => setPage((current) => current - 1)}
+                disabled={currentPage <= 1 || isFetching}
+                className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Previous
+              </button>
+
+              <span className="text-sm font-medium text-slate-600">
+                Page {currentPage} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setPage((current) => current + 1)}
+                disabled={currentPage >= totalPages || isFetching}
+                className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
