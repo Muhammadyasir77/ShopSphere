@@ -4,11 +4,6 @@ ShopSphere is a full stack ecommerce web application built using the MERN stack.
 
 The project focuses on essential ecommerce functionality, secure authentication, product management, and responsive UI design.
 
-## Live Demo
-
-- **Frontend:** https://shopsphere-frontend-six-mu.vercel.app
-- **Backend API:** https://shopsphere-backend-bkrl.onrender.com
-- **GitHub Repository:** https://github.com/Muhammadyasir77/ShopSphere
 
 ## Features
 
@@ -199,6 +194,12 @@ Administrators can manage orders and update their statuses through the admin das
 - Advanced sales analytics.
 - Email notifications.
 - Improved order tracking.
+
+## Live Demo
+
+- **Frontend:** https://shopsphere-frontend-six-mu.vercel.app
+- **Backend API:** https://shopsphere-backend-bkrl.onrender.com
+- **GitHub Repository:** https://github.com/Muhammadyasir77/ShopSphere
 
 ## Author
 
