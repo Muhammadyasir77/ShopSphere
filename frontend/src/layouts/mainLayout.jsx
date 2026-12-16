@@ -133,13 +133,13 @@ function MainLayout() {
           {/* Brand */}
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight sm:text-2xl"
+            className="flex shrink-0 items-center text-xl gap-1 font-bold tracking-tight sm:text-2xl"
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600">
-              <ShoppingBag size={20} />
-            </div>
+            
+            <img  src="/logo.png" alt="png" className="h-9 w-9" />
+            
 
-            <span className="whitespace-nowrap">
+            <span className="whitespace-nowrap text-white">
               Shop<span className="text-blue-400">Sphere</span>
             </span>
           </Link>
